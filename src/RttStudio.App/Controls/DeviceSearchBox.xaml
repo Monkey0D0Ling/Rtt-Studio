@@ -1,0 +1,115 @@
+<UserControl x:Class="RttStudio.App.Controls.DeviceSearchBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="ControlRoot"
+             Height="34"
+             Focusable="False"
+             VerticalAlignment="Top"
+             IsEnabled="{Binding CanEditConnection}"
+             Loaded="DeviceSearchBox_Loaded"
+             Unloaded="DeviceSearchBox_Unloaded">
+    <UserControl.Style>
+        <Style TargetType="UserControl">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.55"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Style>
+
+    <Grid x:Name="Root">
+        <Border x:Name="InputBorder" CornerRadius="8" SnapsToDevicePixels="True">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Background" Value="{StaticResource SideInputBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource SideInputBorderBrush}"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="BorderBrush" Value="#4C6D9D"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter Property="BorderBrush" Value="#60A5FA"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+        </Border>
+
+        <TextBox x:Name="QueryBox"
+                 Text="{Binding Device, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="目标器件"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Foreground="{StaticResource SideTextBrush}"
+                 CaretBrush="White"
+                 SelectionBrush="{StaticResource AccentBrush}"
+                 VerticalContentAlignment="Center"
+                 Margin="10,0,31,0"
+                 Padding="0"
+                 Height="32"
+                 FontSize="13"
+                 FocusVisualStyle="{x:Null}"
+                 TextChanged="QueryBox_TextChanged"
+                 PreviewKeyDown="QueryBox_PreviewKeyDown"
+                 LostKeyboardFocus="QueryBox_LostKeyboardFocus"/>
+
+        <Button x:Name="DropDownButton"
+                HorizontalAlignment="Right"
+                Width="30"
+                Height="32"
+                Focusable="False"
+                Click="DropDownButton_Click"
+                Cursor="Hand"
+                ToolTip="展开常用芯片；输入型号时会自动筛选">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <Path x:Name="Arrow" Data="M 0 0 L 4.5 4.5 L 9 0"
+                              Stroke="{StaticResource SideMutedBrush}" StrokeThickness="1.5"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              SnapsToDevicePixels="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Arrow" Property="Stroke" Value="White"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+
+        <Popup x:Name="SuggestionPopup"
+               PlacementTarget="{Binding ElementName=Root}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               Focusable="False"
+               PopupAnimation="Fade"
+               DataContext="{Binding DataContext, ElementName=ControlRoot}"
+               Opened="SuggestionPopup_Opened"
+               Closed="SuggestionPopup_Closed">
+            <Border x:Name="SuggestionsPanel"
+                    Background="White"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="4"
+                    Margin="0,4,0,0">
+                <ListBox x:Name="SuggestionsList"
+                         ItemsSource="{Binding DeviceOptions}"
+                         ItemContainerStyle="{StaticResource DeviceSuggestionItem}"
+                         HorizontalContentAlignment="Stretch"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Focusable="False"
+                         MaxHeight="270"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         KeyboardNavigation.DirectionalNavigation="Contained"
+                         PreviewMouseLeftButtonUp="SuggestionsList_PreviewMouseLeftButtonUp"/>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

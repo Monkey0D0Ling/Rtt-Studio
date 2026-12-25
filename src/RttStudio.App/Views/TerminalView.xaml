@@ -1,0 +1,91 @@
+<UserControl x:Class="RttStudio.App.Views.TerminalView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource UiFont}">
+    <Grid Margin="22,14,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,11">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="30" Height="30" CornerRadius="9" Background="#0B1426" Margin="0,0,9,0">
+                    <TextBlock Text=">_" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Foreground="#C7F9D9"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="终端" FontSize="15" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="原始 RTT 字节流 · 与数据页共用同一连接" FontSize="11.5" Foreground="{StaticResource MutedBrush}" Margin="11,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ToggleButton Style="{StaticResource AutoScrollToggle}" IsChecked="{Binding TerminalAutoScroll, Mode=TwoWay}"
+                              Content="{Binding TerminalAutoScrollLabel}" Margin="0,0,11,0"
+                              ToolTip="已开启时新内容会跟随到底部。点一下切换为已关闭，终端停在当前位置方便回看；向上滚动也会自动暂停跟随。"/>
+                <CheckBox Content="回显发送内容" IsChecked="{Binding EchoTxInTerminal, Mode=TwoWay}" Style="{StaticResource ModernCheckBox}"
+                          ToolTip="发送的数据以青色 >> 行显示在终端中" Margin="0,0,14,0"/>
+                <Button Command="{Binding ClearTerminalCommand}" Style="{StaticResource SecondaryButton}" Content="清空终端" Padding="11,7" Margin="0,0,6,0"/>
+                <Button Command="{Binding ExportTerminalTxtCommand}" Style="{StaticResource SecondaryButton}" Content="导出终端文本" Padding="11,7"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Terminal card -->
+        <Border Grid.Row="1" Background="#0B1426" CornerRadius="14" ClipToBounds="True" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" BorderBrush="#1C2B43" BorderThickness="0,0,0,1" Padding="16,10">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Fill="#F87171" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Ellipse Width="9" Height="9" Fill="#FBBF24" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <Ellipse Width="9" Height="9" Fill="#34D399" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                            <TextBlock Text="RTT  ·  LIVE TERMINAL" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="#7D93B1" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Ellipse Width="6" Height="6" Fill="#7DD3FC" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="RX 接收" FontSize="10.5" Foreground="#7D93B1" Margin="0,0,13,0"/>
+                            <Ellipse Width="6" Height="6" Fill="#FCD34D" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="TX 发送" FontSize="10.5" Foreground="#7D93B1"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Background="#091222">
+                    <TextBox x:Name="TerminalBox" Text="{Binding TerminalText, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                             Background="Transparent" BorderThickness="0" Foreground="#D6E3F5" SelectionBrush="#2E62B8"
+                             FontFamily="{StaticResource MonoFont}" FontSize="13" Padding="16,12"
+                             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                             AcceptsReturn="True" AcceptsTab="True" IsUndoEnabled="False" IsTabStop="False"/>
+                    <TextBlock IsHitTestVisible="False" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="#506581"
+                               LineHeight="23" Margin="20,16,20,0" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TerminalText}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                        <Run Text="RTT 终端等待数据…"/><LineBreak/>
+                        <Run FontSize="11.5" Foreground="#3D506A" Text="接收到的原始字节流会显示在这里。打开“回显发送内容”后，发送也会留痕。"/><LineBreak/>
+                        <Run FontSize="11.5" Foreground="#3D506A" Text="数据页的 ASCII / HEX 显示切换不影响这里，终端始终展示解码后的原始文本。"/>
+                    </TextBlock>
+                </Grid>
+
+                <Border Grid.Row="2" BorderBrush="#1C2B43" BorderThickness="0,1,0,0" Padding="16,9">
+                    <TextBlock FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="#5D7594" Text="● 接收缓冲独立于数据页 · 可随时导出"/>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

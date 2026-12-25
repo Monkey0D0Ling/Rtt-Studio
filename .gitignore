@@ -1,0 +1,18 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# IDE and editor files
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Local logs and verification output
+artifacts/
+*.log
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
